@@ -1,0 +1,40 @@
+name: Update Clawd on Desk Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 3 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-clawd-on-desk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Clawd on Desk manifest from official release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/update-clawd-on-desk.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "chore(bucket): update clawd-on-desk to v${{ steps.update.outputs.version }}"
+          title: "chore(bucket): update clawd-on-desk to v${{ steps.update.outputs.version }}"
+          body: |
+            Automated Clawd on Desk manifest update.
+
+            - Source: official rullerzhou-afk/clawd-on-desk GitHub release
+            - Updated fields: version, architecture URLs, hashes
+          branch: "automation/update-clawd-on-desk"
+          delete-branch: true
+          add-paths: |
+            bucket/clawd-on-desk.json
