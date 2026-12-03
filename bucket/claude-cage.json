@@ -1,16 +1,19 @@
 {
-  "version": "0.1.8",
+  "version": "0.2.4",
   "description": "A desktop workbench for running Claude in an isolated virtual machine",
   "homepage": "https://github.com/Lee-xeo/Claude-Cage",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/Lee-xeo/Claude-Cage/releases/download/v0.1.8/Cage-0.1.8-windows-amd64-setup.exe",
-      "hash": "4b069b1e82e5d0ed0fd5a718222428679cf392b2b5f3e7e1a8efddc30634f0c4"
+      "url": "https://github.com/Lee-xeo/Claude-Cage/releases/download/v0.2.4/Cage-0.2.4-windows-amd64-setup.exe",
+      "hash": "dadf6768f98e72c9f934b4d31ef9b4c8ae26db95e149511db25965af79670c4e"
     }
   },
   "installer": {
-    "args": ["/S", "/D=$dir\\app"]
+    "args": [
+      "/S",
+      "/D=$dir\\app"
+    ]
   },
   "uninstaller": {
     "script": [
