@@ -1,0 +1,40 @@
+name: Update Linear Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "49 3 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-linear:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Linear manifest from WinGet metadata
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/update-linear.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "chore(bucket): update linear to v${{ steps.update.outputs.version }}"
+          title: "chore(bucket): update linear to v${{ steps.update.outputs.version }}"
+          body: |
+            Automated Linear manifest update.
+
+            - Source: WinGet metadata for the official Linear Windows installer
+            - Updated fields: version, architecture URLs, hashes
+          branch: "automation/update-linear"
+          delete-branch: true
+          add-paths: |
+            bucket/linear.json

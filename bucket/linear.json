@@ -1,0 +1,27 @@
+{
+  "version": "1.32.8",
+  "description": "A purpose-built tool for planning and building products",
+  "homepage": "https://linear.app",
+  "license": "Proprietary",
+  "architecture": {
+    "64bit": {
+      "url": "https://releases.linear.app/Linear%20Setup%201.32.8.exe#/setup.exe",
+      "hash": "45dab04337a9331f5b9f25fafb7c15bb91bce571e078ccae4bd6f8968e10354a"
+    },
+    "arm64": {
+      "url": "https://releases.linear.app/Linear%20Setup%201.32.8.exe#/setup.exe",
+      "hash": "45dab04337a9331f5b9f25fafb7c15bb91bce571e078ccae4bd6f8968e10354a"
+    }
+  },
+  "installer": {
+    "args": [
+      "/S",
+      "/currentuser",
+      "/D=$dir"
+    ]
+  },
+  "uninstaller": {
+    "file": "Uninstall Linear.exe",
+    "args": "/S"
+  }
+}
