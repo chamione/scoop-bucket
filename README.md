@@ -1,6 +1,6 @@
 # chamione/scoop-bucket
 
-这是我的 Scoop bucket，用来维护主 bucket 中没有收录、但我需要的软件。
+这是我个人的 Scoop bucket，用来维护 main bucket 中没有收录，但是个人需要的软件。
 
 ## 使用
 
