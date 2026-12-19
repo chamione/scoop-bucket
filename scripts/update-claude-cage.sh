@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(dirname "$0")/lib/virustotal.sh"
 
 cd "$(dirname "$0")/.."
 manifest=bucket/claude-cage.json
@@ -26,6 +27,7 @@ if jq -e --arg v "$version" --arg url "$url" --arg hash "$hash" '
   exit 0
 fi
 
+virustotal_check "$hash" "$manifest"
 tmp=$(mktemp "$manifest.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 jq --arg v "$version" --arg url "$url" --arg hash "$hash" '

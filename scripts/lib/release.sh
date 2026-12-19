@@ -1,4 +1,6 @@
 # Shared by the package updaters. Call begin_release before update_asset.
+source "$(dirname "${BASH_SOURCE[0]}")/virustotal.sh"
+
 begin_release() {
   cd "$(dirname "$0")/.."
   manifest="bucket/$1.json"
@@ -36,6 +38,11 @@ finish_release() {
   local updated=false
   jq -e --arg entry "$1" 'all(.version, .description, .homepage, .license, .[$entry]; . != null and . != "")' <<< "$candidate" >/dev/null
   if [[ $candidate != "$original" ]]; then
+    local hash hashes
+    hashes=$(jq -r '[.. | objects | select(has("hash")) | .hash] | unique[]' <<< "$candidate" | tr -d '\r')
+    while IFS= read -r hash; do
+      virustotal_check "$hash" "$manifest"
+    done <<< "$hashes"
     tmp=$(mktemp "$manifest.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
     jq '.' <<< "$candidate" > "$tmp"

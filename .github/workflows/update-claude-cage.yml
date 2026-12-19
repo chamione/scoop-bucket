@@ -17,6 +17,7 @@ jobs:
       - name: Update from official release
         env:
           GH_TOKEN: ${{ github.token }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: bash scripts/update-claude-cage.sh
       - uses: peter-evans/create-pull-request@v8
         with:

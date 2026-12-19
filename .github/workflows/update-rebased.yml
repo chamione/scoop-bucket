@@ -21,6 +21,7 @@ jobs:
         id: update
         env:
           GH_TOKEN: ${{ github.token }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: bash scripts/update-rebased.sh
 
       - name: Create pull request
