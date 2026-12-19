@@ -7,14 +7,14 @@ begin_release() {
   repo=$2
   release=$(gh api "repos/$repo/releases/latest")
   tag=$(jq -er 'select(.draft == false and .prerelease == false) | .tag_name' <<< "$release")
-  version=${tag#v}
+  version=${tag#[vV]}
   [[ $version =~ ^[0-9][0-9A-Za-z._+-]*$ ]] || { echo "Invalid release tag: $tag" >&2; return 1; }
   original=$(jq -ce '.' "$manifest")
   candidate=$(jq -c --arg version "$version" '.version = $version' <<< "$original")
 }
 
 update_asset() {
-  local name=$1 path=$2 url digest hash
+  local name=$1 path=$2 fragment=${3:-} url digest hash
   url="https://github.com/$repo/releases/download/$tag/$name"
   digest=$(jq -er --arg name "$name" --arg url "$url" '
     [.assets[] | select(.name == $name and .browser_download_url == $url and .state == "uploaded")]
@@ -29,7 +29,7 @@ update_asset() {
     echo "Invalid SHA-256 for $name" >&2
     return 1
   fi
-  candidate=$(jq -c --argjson path "$path" --arg url "$url" --arg hash "$hash" '
+  candidate=$(jq -c --argjson path "$path" --arg url "$url$fragment" --arg hash "$hash" '
     setpath($path + ["url"]; $url) | setpath($path + ["hash"]; $hash)
   ' <<< "$candidate")
 }

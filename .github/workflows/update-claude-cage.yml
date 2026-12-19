@@ -15,15 +15,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Update from official release
+        id: update
         env:
           GH_TOKEN: ${{ github.token }}
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: bash scripts/update-claude-cage.sh
-      - uses: peter-evans/create-pull-request@v8
+      - if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: automation/update-claude-cage
-          title: "chore(bucket): update claude-cage"
-          commit-message: "chore(bucket): update claude-cage"
+          title: "claude-cage: Update to version ${{ steps.update.outputs.version }}"
+          commit-message: "claude-cage: Update to version ${{ steps.update.outputs.version }}"
           body: Update the Windows x64 manifest from the official Claude Cage release.
           add-paths: bucket/claude-cage.json
           delete-branch: true

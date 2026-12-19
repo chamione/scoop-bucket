@@ -1,0 +1,41 @@
+name: Update Argus Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-argus:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Argus manifest from official release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: bash scripts/update-argus.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "argus: Update to version ${{ steps.update.outputs.version }}"
+          title: "argus: Update to version ${{ steps.update.outputs.version }}"
+          body: |
+            Automated Argus manifest update.
+
+            - Source: official Ray-lea/Argus GitHub release
+            - Updated fields: version, architecture URLs, hashes
+          branch: "automation/update-argus"
+          delete-branch: true
+          add-paths: |
+            bucket/argus.json

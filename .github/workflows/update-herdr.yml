@@ -28,8 +28,8 @@ jobs:
         if: steps.update.outputs.updated == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          commit-message: "chore(bucket): update herdr to v${{ steps.update.outputs.version }}"
-          title: "chore(bucket): update herdr to v${{ steps.update.outputs.version }}"
+          commit-message: "herdr: Update to version ${{ steps.update.outputs.version }}"
+          title: "herdr: Update to version ${{ steps.update.outputs.version }}"
           body: |
             Automated Herdr manifest update.
 

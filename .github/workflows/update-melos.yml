@@ -1,0 +1,41 @@
+name: Update Melos Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-melos:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Melos manifest from official release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: bash scripts/update-melos.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "melos: Update to version ${{ steps.update.outputs.version }}"
+          title: "melos: Update to version ${{ steps.update.outputs.version }}"
+          body: |
+            Automated Melos manifest update.
+
+            - Source: official Yourkaikai/Melos GitHub release
+            - Updated fields: version, URL, hash
+          branch: "automation/update-melos"
+          delete-branch: true
+          add-paths: |
+            bucket/melos.json

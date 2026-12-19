@@ -28,8 +28,8 @@ jobs:
         if: steps.update.outputs.updated == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          commit-message: "chore(bucket): update linear to v${{ steps.update.outputs.version }}"
-          title: "chore(bucket): update linear to v${{ steps.update.outputs.version }}"
+          commit-message: "linear: Update to version ${{ steps.update.outputs.version }}"
+          title: "linear: Update to version ${{ steps.update.outputs.version }}"
           body: |
             Automated Linear manifest update.
 

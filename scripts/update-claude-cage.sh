@@ -24,6 +24,9 @@ hash=$(jq -er --arg url "$url" '
 if jq -e --arg v "$version" --arg url "$url" --arg hash "$hash" '
   .version == $v and .architecture["64bit"] == {url: $url, hash: $hash}
 ' "$manifest" >/dev/null; then
+  if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+    printf 'updated=false\nversion=%s\n' "$version" >> "$GITHUB_OUTPUT"
+  fi
   exit 0
 fi
 
@@ -34,3 +37,6 @@ jq --arg v "$version" --arg url "$url" --arg hash "$hash" '
   .version = $v | .architecture["64bit"] = {url: $url, hash: $hash}
 ' "$manifest" > "$tmp"
 mv "$tmp" "$manifest"
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+  printf 'updated=true\nversion=%s\n' "$version" >> "$GITHUB_OUTPUT"
+fi
