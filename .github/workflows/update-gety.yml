@@ -1,0 +1,40 @@
+name: Update Gety Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 4 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-gety:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Gety manifest from official download page
+        id: update
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: bash scripts/update-gety.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "gety: Update to version ${{ steps.update.outputs.version }}"
+          title: "gety: Update to version ${{ steps.update.outputs.version }}"
+          body: |
+            Automated Gety manifest update.
+
+            - Source: official Gety Windows installer from https://gety.ai/zh/download
+            - Updated fields: version, URL, hash
+          branch: "automation/update-gety"
+          delete-branch: true
+          add-paths: |
+            bucket/gety.json

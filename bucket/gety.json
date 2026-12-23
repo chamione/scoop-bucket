@@ -1,0 +1,37 @@
+{
+  "version": "0.8.0",
+  "description": "A local-first file search engine that lets you and AI tools search your files",
+  "homepage": "https://gety.ai/",
+  "license": "Proprietary",
+  "notes": [
+    "Gety stores its data in %APPDATA%\\ai.gety and %LOCALAPPDATA%\\ai.gety; 'scoop uninstall gety' leaves this data in place.",
+    "Exit Gety from the system tray before running 'scoop update gety' or 'scoop uninstall gety'.",
+    "Gety requires Microsoft Edge WebView2 Runtime (preinstalled on Windows 11).",
+    "This Scoop package does not register the optional gety-service Windows service; fast NTFS indexing without running as administrator requires the official installer."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": "https://dl.gety.ai/Gety-x64-0.8.0-beta.exe#/dl.7z",
+      "hash": "0975f9905cac6b0718139d764c0b1ec079ad9d40cbbadca9f7a436703ffd9b3c"
+    }
+  },
+  "pre_install": [
+    "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\uninstall.exe\" -Recurse -Force -ErrorAction SilentlyContinue"
+  ],
+  "bin": [
+    [
+      "Gety.exe",
+      "gety"
+    ]
+  ],
+  "shortcuts": [
+    [
+      "Gety.exe",
+      "Gety"
+    ]
+  ],
+  "checkver": {
+    "url": "https://gety.ai/zh/download",
+    "regex": ">v([\\d.]+)<"
+  }
+}

@@ -1,0 +1,41 @@
+name: Update ResumeDetective Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 4 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-resume-detective:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update ResumeDetective manifest from official release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: bash scripts/update-resume-detective.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "resume-detective: Update to version ${{ steps.update.outputs.version }}"
+          title: "resume-detective: Update to version ${{ steps.update.outputs.version }}"
+          body: |
+            Automated ResumeDetective manifest update.
+
+            - Source: official Suryxin-xx/ResumeDetective GitHub release
+            - Updated fields: version, URL, hash
+          branch: "automation/update-resume-detective"
+          delete-branch: true
+          add-paths: |
+            bucket/resume-detective.json
