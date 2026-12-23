@@ -13,6 +13,7 @@ scoop install chamione/claude-cage
 scoop install chamione/linear
 scoop install chamione/argus
 scoop install chamione/melos
+scoop install chamione/dida
 ```
 
 更新 bucket 后，Scoop 会使用 manifest 中固定的版本和 SHA-256 校验值安装软件。上游发布新版本后，GitHub Actions 会检查官方 release，更新 manifest，然后创建 pull request。
@@ -25,6 +26,7 @@ scoop install chamione/melos
 │   ├── argus.json
 │   ├── claude-cage.json
 │   ├── clawd-on-desk.json
+│   ├── dida.json
 │   ├── herdr.json
 │   ├── linear.json
 │   ├── melos.json

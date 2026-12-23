@@ -1,0 +1,40 @@
+name: Update Dida Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "33 4 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-dida:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Update Dida manifest from official installer
+        id: update
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: bash scripts/update-dida.sh
+
+      - name: Create pull request
+        if: steps.update.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "dida: Update to version ${{ steps.update.outputs.version }}"
+          title: "dida: Update to version ${{ steps.update.outputs.version }}"
+          body: |
+            Automated Dida manifest update.
+
+            - Source: official Dida365 Windows installer from https://dida365.com/download
+            - Updated fields: version, architecture URLs, hashes
+          branch: "automation/update-dida"
+          delete-branch: true
+          add-paths: |
+            bucket/dida.json
